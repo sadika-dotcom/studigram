@@ -57,7 +57,6 @@ export default function Dashboard() {
   const [selectedNode, setSelectedNode] = useState<any>(null);
   const [isLoadingQuiz, setIsLoadingQuiz] = useState(false);
   
-  // 10-Question Quiz State
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -91,14 +90,12 @@ export default function Dashboard() {
 
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     setSelectedNode(node);
-    // Reset Quiz State
     setQuizzes([]);
     setCurrentQuestionIndex(0);
     setScore(0);
     setShowScore(false);
     setSelectedAnswer(null);
     setIsAnswered(false);
-    // Reset Videos
     setVideos([]); 
     setActiveVideoId(null);
   }, []);
@@ -145,7 +142,6 @@ export default function Dashboard() {
         body: JSON.stringify({ nodeTitle: selectedNode.data.label })
       });
       const result = await res.json();
-      
       setQuizzes(result.questions);
       setCurrentQuestionIndex(0); 
       setScore(0); 
@@ -161,7 +157,6 @@ export default function Dashboard() {
     if (isAnswered) return;
     setSelectedAnswer(option);
     setIsAnswered(true);
-    
     if (option === quizzes[currentQuestionIndex].answer) {
       setScore(prev => prev + 1); 
     }
@@ -233,6 +228,21 @@ export default function Dashboard() {
         <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onNodeClick={onNodeClick} nodeTypes={nodeTypes} fitView className="w-full h-full" style={{ paddingBottom: '150px', paddingRight: '350px' }}>
           <Controls className="bg-white border-[3px] border-black fill-black shadow-[4px_4px_0px_#000]" />
         </ReactFlow>
+
+        {/* EMPTY STATE FOR WHEN NO ROADMAP IS GENERATED */}
+        {nodes.length === 0 && !isGenerating && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
+            <div className="bg-white/40 backdrop-blur-md border-[3px] border-black shadow-[6px_6px_0px_#000] p-8 rounded-[2rem] max-w-lg text-center pointer-events-auto">
+              <h2 className="text-3xl font-bold font-mono text-black mb-3">
+                What do you want to <span className="bg-gradient-to-r from-pink-400 to-purple-500 bg-clip-text text-transparent">learn</span> today?
+              </h2>
+              <p className="text-sm font-mono text-gray-700 leading-relaxed">
+                Type a subject in the top bar and hit <strong className="text-black">GENERATE.EXE</strong> to build your personalized visual learning roadmap.
+              </p>
+            </div>
+          </div>
+        )}
+
         {isGenerating && (
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#F5F1E9]/50 backdrop-blur-sm pointer-events-none">
             <img src="/loading.jpg" alt="generating" className="w-64 h-64 animate-pulse object-contain drop-shadow-[8px_8px_0px_#000]" />
@@ -250,7 +260,6 @@ export default function Dashboard() {
               <button onClick={() => setSelectedNode(null)} className="bg-[#FFD1D1] border-2 border-black px-2 py-0.5 font-bold font-mono text-black hover:bg-red-300">X</button>
             </div>
 
-            {/* YOUTUBE */}
             <div className="mb-4">
               {activeVideoId ? (
                 <div>
@@ -282,7 +291,6 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* 10-QUESTION QUIZ ENGINE */}
             {quizzes.length === 0 && !isLoadingQuiz && (
               <button onClick={startQuiz} className="w-full bg-[#FFF9C4] border-2 border-black shadow-[2px_2px_0px_#000] text-black py-2 font-bold font-mono hover:bg-yellow-200">
                 START 10-QUESTION QUIZ
@@ -304,17 +312,16 @@ export default function Dashboard() {
                 </div>
                 <p className="font-bold font-mono mb-4 text-black">{quizzes[currentQuestionIndex].question}</p>
                 
-                {/* OPTIONS */}
                 {quizzes[currentQuestionIndex].options.map((opt: string) => {
                   let btnClass = "w-full text-left px-3 py-2 mb-2 border-2 border-black font-mono text-sm ";
                   if (!isAnswered) {
                     btnClass += "bg-[#F4F4F4] hover:bg-[#FFF9C4] text-black cursor-pointer";
                   } else if (opt === quizzes[currentQuestionIndex].answer) {
-                    btnClass += "bg-[#A8E6CF] text-black border-green-600"; // Correct
+                    btnClass += "bg-[#A8E6CF] text-black border-green-600"; 
                   } else if (opt === selectedAnswer && opt !== quizzes[currentQuestionIndex].answer) {
-                    btnClass += "bg-[#FFD1D1] text-black border-red-600"; // Incorrect
+                    btnClass += "bg-[#FFD1D1] text-black border-red-600"; 
                   } else {
-                    btnClass += "bg-gray-200 text-gray-500 border-gray-400 opacity-50"; // Unselected
+                    btnClass += "bg-gray-200 text-gray-500 border-gray-400 opacity-50"; 
                   }
                   return (
                     <button key={opt} onClick={() => handleAnswerClick(opt)} disabled={isAnswered} className={btnClass}>
@@ -323,7 +330,6 @@ export default function Dashboard() {
                   );
                 })}
                 
-                {/* INLINE NOTEBOOK EXPLANATION (Pop-out replacement) */}
                 {isAnswered && (
                   <div className="mt-4 p-4 border-2 border-[#8b5a2b] bg-[#fffbf0] relative rounded-sm shadow-[4px_4px_0px_#8b5a2b]">
                     <div className="absolute -top-3 left-4 bg-[#fffbf0] px-2 text-xs font-bold text-[#8b5a2b] font-serif uppercase tracking-widest">Explanation</div>
